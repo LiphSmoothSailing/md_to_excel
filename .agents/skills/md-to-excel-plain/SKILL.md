@@ -44,6 +44,30 @@ description: >-
    同一列被多张表共用时取所有表的最大需求。
 5. **一张 sheet 承载全文**，按源码顺序自上而下排列（表格就地展开成多列）。
 
+## 运行前向用户确认（agent 必做）
+
+执行转换前，用 `AskUserQuestion` 让用户选择下列项。**用户在请求中已明确说明的项不再询问**；
+全部已指定或用户回答"默认"时，直接按缺省执行。每题的推荐项放第一位并标注 `(Recommended)`。
+
+| 询问的问题 | 选项（label → 对应参数） | 何时询问 |
+| --- | --- | --- |
+| 粗体符号怎么处理？ | 去掉 `**` 并渲染真粗体（Recommended）→ `--strip-bold`；保留 `**` 原文 → 无参数 | 源文件含 `**` 时 |
+| 表格列宽怎么排？ | 固定等宽基础列合并（Recommended）→ `--merge-layout`（基础列宽缺省 10）；按内容自适应 → 无参数；注册为 Excel 表格对象（带筛选）→ `--excel-table` | 源文件含表格时 |
+| 空行怎么处理？ | 保留源文件空行（Recommended）→ `--blank-lines keep`；连续空行合并为一行 → `--blank-lines collapse`；删除全部空行 → `--blank-lines drop` | 源文件含连续空行时 |
+| 目标文件已存在，如何处理？ | 另存为新文件名（Recommended）→ `--output <源文件名>.plain.xlsx`；覆盖 → `--force` | 目标 xlsx 已存在时 |
+
+- 以上最多 4 题，可在一次 `AskUserQuestion` 中提出；不适用的题目直接跳过。
+- `--merge-layout` 与 `--excel-table` **互斥**，用户若同时选了这两项，要提醒并让其重选。
+- 无论用户怎么选，`--verify` 都建议保留。
+
+示例（粗体题）：
+
+```
+AskUserQuestion: 粗体符号怎么处理？
+  - 去掉 `**` 并渲染真粗体（Recommended）：删除 `**` 符号，文字直接显示为粗体（--strip-bold）
+  - 保留 `**` 原文：原样保留 `**` 符号，不做粗体渲染
+```
+
 ## 用法
 
 ```powershell
@@ -76,7 +100,7 @@ python .agents\skills\md-to-excel-plain\scripts\md_to_plain_excel.py --input <�
 
 1. **先看源文件**，确认是"普通转换"需求（没有指定设计书模板/版式）。
    若用户要求设计书版式，改用 `doubao-design-doc-excel`，不要用本技能硬套。
-2. 运行脚本，**建议加 `--verify`**（默认输出到 `./output/<源文件名>.xlsx`）：
+2. 先按上面"运行前向用户确认"收集选择，再组装参数运行脚本，**建议加 `--verify`**（默认输出到 `./output/<源文件名>.xlsx`）：
    ```powershell
    python .agents\skills\md-to-excel-plain\scripts\md_to_plain_excel.py --input <源.md> --verify [--force]
    ```

@@ -6,3 +6,7 @@ sheets/
 # 工具配置 / 缓存
 .claude/
 .preview/
+
+# Python 编译缓存
+__pycache__/
+*.py[cod]
