@@ -1,9 +1,5 @@
 # Markdown ↔ Excel 转换工具集
 
-> 版权所有 © 李鹏虎 (Li Penghu)　保留所有权利
-> 仅供个人学习与非商业用途；商业使用须经作者书面同意。
-> 作者邮箱：gs_lipenghu@qq.com
-
 本项目以 Skill 的形式提供 Markdown 与 Excel 之间的双向转换，包括两类版式：
 
 - **设计书版式**（`doubao-design-doc-excel` 系列）：遵循 `design_template.xlsx`，适用于
